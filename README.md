@@ -20,3 +20,6 @@ For populating the database:
 - This project uses Docker, so make sure you have it installed! The datasets are also pretty large so make sure you have adequate storage
 - To create the empty Postgres container, `run docker compose up -d --build`. This also creates the three tables in the database: `la_clean`, `nyc_clean`, and `merged`.
 - Then, run `phase2scripts/postgres.py` to actually populate the database.
+
+Command to run commands in the container:
+- `docker exec -it CS236Project psql -U user threeoneone`

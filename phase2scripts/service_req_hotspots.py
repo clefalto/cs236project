@@ -39,7 +39,7 @@ for row in topten_zip_df.rdd.toLocalIterator():
     plt.title(f"Top 3 Request Types for Zip Code {row.zip_code}")
     plt.xlabel("Request Type")
     plt.ylabel("Percentage")
-    plt.savefig(f"la/request_types_zip_{row.zip_code}.png")
+    plt.savefig(f"figures/la/request_types_zip_{row.zip_code}.png")
 
 
 # pd_la_zipcodes = la_zip_df.limit(10).toPandas()
@@ -72,7 +72,7 @@ for row in topten_zip_df_nyc.rdd.toLocalIterator():
     plt.title(f"Top 3 Request Types for Zip Code {row.zip_code}")
     plt.xlabel("Request Type")
     plt.ylabel("Percentage")
-    plt.savefig(f"nyc/request_types_zip_{row.zip_code}.png")
+    plt.savefig(f"figures/nyc/request_types_zip_{row.zip_code}.png")
 
 # fig2, ax2 = plt.subplots()
 # ax2.bar(pd_nyc_zipcodes["zip_code"], pd_nyc_zipcodes["count"])

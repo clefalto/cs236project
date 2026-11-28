@@ -18,7 +18,7 @@ ax1.bar(pd_la_zipcodes["zip_code"], pd_la_zipcodes["count"])
 plt.title("LA Top 10 Zipcode Frequencies")
 plt.xlabel("Zipcode")
 plt.ylabel("Frequency")
-plt.savefig("la_zipcodes_top10.png")
+plt.savefig("figures/la_zipcodes_top10.png")
 
 nyc_zip_df = nyc_df.groupBy("zip_code").count().orderBy("count", ascending=False)
 pd_nyc_zipcodes = nyc_zip_df.limit(10).toPandas()
@@ -27,7 +27,7 @@ ax2.bar(pd_nyc_zipcodes["zip_code"], pd_nyc_zipcodes["count"])
 plt.title("NYC Top 10 Zipcode Frequencies")
 plt.xlabel("Zipcode")
 plt.ylabel("Frequency")
-plt.savefig("nyc_zipcodes_top10.png")
+plt.savefig("figures/nyc_zipcodes_top10.png")
 
 la_min_opened_date = la_df.select(F.min("opened_date")).first()[0]
 la_max_opened_date = la_df.select(F.max("opened_date")).first()[0]
@@ -49,7 +49,7 @@ plt.hist(pd_la_opened["opened_date"], bins=bins)
 plt.xlabel("Date (Week)")
 plt.ylabel("Number of Reports")
 plt.title("LA Opened Dates")
-plt.savefig("la_opened_date_hist.png")
+plt.savefig("figures/la_opened_date_hist.png")
 
 nyc_opened_df = nyc_df.select("opened_date")
 pd_nyc_opened = nyc_opened_df.toPandas()
@@ -60,7 +60,7 @@ plt.hist(pd_nyc_opened["opened_date"], bins=bins)
 plt.xlabel("Date (Week)")
 plt.ylabel("Number of Reports")
 plt.title("NYC Opened Dates")
-plt.savefig("nyc_opened_date_hist.png")
+plt.savefig("figures/nyc_opened_date_hist.png")
 
 
 # plotting proportion of each request type that was responded to within 2 days
@@ -82,7 +82,7 @@ plt.xlabel("Request Type")
 plt.ylabel("Proportion")
 plt.title("Requests Responded to Within 2 Days")
 
-plt.savefig("merged_resp_within_2_days.png")
+plt.savefig("figures/merged_resp_within_2_days.png")
 
 
 # plotting frequency of request types (top 12 from each)
@@ -94,7 +94,7 @@ plt.xticks(rotation="vertical")
 plt.xlabel("Request Type")
 plt.ylabel("Frequency")
 plt.title("LA Request Type Frequencies")
-plt.savefig("la_request_type_freq.png")
+plt.savefig("figures/la_request_type_freq.png")
 
 nyc_req_df = nyc_df.groupBy("request_type").count().orderBy("count", ascending=False)
 pd_nyc_req = nyc_req_df.limit(12).toPandas()
@@ -104,4 +104,4 @@ plt.xticks(rotation="vertical")
 plt.xlabel("Request Type")
 plt.ylabel("Frequency")
 plt.title("NYC Request Type Frequencies")
-plt.savefig("nyc_request_type_freq.png")
+plt.savefig("figures/nyc_request_type_freq.png")
