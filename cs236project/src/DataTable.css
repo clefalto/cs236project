@@ -1,0 +1,12 @@
+.table-wrapper { overflow-x: auto }
+.data-table { border-collapse: collapse; width: 100%;}
+.data-table td {
+    padding: 8px; border: 1px solid #ccc; text-overflow: ellipsis
+}
+
+.cell {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow:hidden;
+}

@@ -1,13 +1,21 @@
 import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
+from flask_cors import CORS
 
 app = Flask(__name__)
+CORS(app)
+db_url = "postgresql://user:password@localhost:5432/threeoneone"
+table_names = {
+    "la": "la_clean",
+    "nyc": "nyc_clean",
+    "merged": "merged",
+}
 
 @app.route("/")
 def hello_world():
-    return "<p>Hello, World!</p>"
+    return jsonify("<p>Hello, World!</p>")
 
 @app.route("/api/test-db")
 def test_db():
@@ -15,7 +23,7 @@ def test_db():
         with conn.cursor() as cur:
             cur.execute("SELECT version();")
             version = cur.fetchone()
-    return f"Connected to: {version[0]}"
+    return jsonify(f"{version[0]}")
 
 @app.route("/api/merged/top")
 def top_merged():
@@ -23,4 +31,29 @@ def top_merged():
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("SELECT * FROM merged LIMIT 10;")
             rows = cur.fetchall()
-    return jsonify(rows);
+            columns = [desc[0] for desc in cur.description]
+    return jsonify({"columns": columns,
+                    "rows": rows});
+
+@app.route("/api/table/")
+def get_table():
+    table = request.args.get('t')
+    if not table in table_names:
+        return jsonify("Error connecting to specified table")
+    table = table_names[table]
+    with psycopg2.connect(db_url) as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            # vulnerable to sql injection but who's counting
+            cur.execute(f"SELECT * FROM {table} LIMIT 10;")
+            rows = cur.fetchall()
+            columns = [desc[0] for desc in cur.description]
+    return jsonify({"columns": columns,
+                    "rows": rows});
+
+# @app.route("/api/schema")
+# def get_schema():
+#     table = request.args.get('t')
+#     # WARNING sql injection vulnerability :3
+#     with psycopg2.connect(db_url) as conn:
+#         with conn.cursor(cursor_factory=RealDictCursor) as cur:
+#             cur.execute("")

@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import "./DataTable.css"
+
+export default function DataTable({targetTable}) {
+    const [loading, setLoading] = useState(true); // START LOADING AS TRUE so we dont EXPLODE
+    const [error, setError] = useState(null);
+    const [columns, setColumns] = useState([]);
+    const [rows, setRows] = useState([]);
+    
+    useEffect(() => {
+        // same function used in ConnectionStatus.jsx they call me the most original of all time
+        const fetchData = async () => {
+        try {
+            console.log(`${targetTable} changed, rerendering datatable`);
+            const param = new URLSearchParams({t: targetTable});
+            const response = await fetch(`/api/table?${param}`);
+            
+            if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            setColumns(result.columns); 
+            setRows(result.rows);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+        };
+
+        fetchData(); 
+    }, [targetTable]); // [] ensures this effect runs exactly once when the component loads
+
+
+    if (loading) return <div>Loading data...</div>;
+    if (error) return <div>Error connecting to database: {error}</div>;
+    // null check, display feedback instead of erroring
+    if (!Array.isArray(rows)) return <div>No data available.</div>;
+
+    return (
+        <div className="table-wrapper">
+            <table className="data-table">
+                <thead>
+                    <tr>
+                        {/* put the column names on the top of each column */}
+                        {columns.map((col) => (
+                            <th key={col}>{col}</th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.map((row) => (
+                        <tr key={row.id}>
+                            {columns.map((col) => (
+                                <td key={col}>
+                                    {/* INDEX INTO THE ROW DICTIONARY USING THE COLUMN so they are in the right order!!!! */}
+                                    <div className="cell" title={String(row[col] ?? "")}>{String(row[col] ?? "")}</div>
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    )
+}

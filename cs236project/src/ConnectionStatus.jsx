@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-function DatabaseConnection() {
+function ConnectionStatus() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -15,28 +15,26 @@ function DatabaseConnection() {
         }
         
         const result = await response.text();
-        setData(result); // Update state with the fetched data
+        setData(result); 
       } catch (err) {
-        setError(err.message); // Handle network or parsing errors
+        setError(err.message); 
       } finally {
-        setLoading(false); // Turn off the loading state
+        setLoading(false); 
       }
     };
 
-    // 2. Call the function immediately on component mount
     fetchData(); 
   }, []); // [] ensures this effect runs exactly once when the component loads
 
-  // 3. Conditional rendering based on request state
+  
   if (loading) return <div>Loading data...</div>;
   if (error) return <div>Error connecting to database: {error}</div>;
 
   return (
     <div>
-      <h2>Successfully connected to database:</h2>
-      <pre>{data}</pre>
+      <p>Successfully connected to database: {data}</p>
     </div>
   );
 }
 
-export default DatabaseConnection;
+export default ConnectionStatus;
