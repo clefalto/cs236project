@@ -19,13 +19,24 @@ function App() {
   const handleTableChoice = (value) => {
     setTargetTable(value);
   };
+
+  const db_selector_options = [
+    { id: 1, label: "Merged", value: "merged" },
+    { id: 2, label: "LA", value: "la" },
+    { id: 3, label: "NYC", value: "nyc" }
+  ]
   
+  const sortby_selector_options = [
+    { id: 1, label: "ID", value: "id" },
+    { id: 2, label: "Opened Date", value: "opened_date" }
+  ]
 
   return (
     <>
       <ConnectionStatus />
-      <NativeDropdown onUpdateChoice={handleTableChoice} />
-
+      <NativeDropdown onUpdateChoice={handleTableChoice} 
+                      options={db_selector_options} 
+                      label="Selected table: " />
       <section id="center">
         {/* <div className="hero">
           <img src={heroImg} className="base" width="170" height="179" alt="" />

@@ -44,7 +44,7 @@ def get_table():
     with psycopg2.connect(db_url) as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             # vulnerable to sql injection but who's counting
-            cur.execute(f"SELECT * FROM {table} LIMIT 10;")
+            cur.execute(f"SELECT * FROM {table} ORDER BY opened_date ASC LIMIT 10;")
             rows = cur.fetchall()
             columns = [desc[0] for desc in cur.description]
     return jsonify({"columns": columns,

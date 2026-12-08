@@ -1,19 +1,24 @@
 import { useState } from 'react';
 
-export default function NativeDropdown({onUpdateChoice}) {
+export default function NativeDropdown({onUpdateChoice, options, label}) {
     const [selected, setSelected] = useState('merged');
     onUpdateChoice(selected);
     return (
 
         <label>
-            Selected table:
+            {label}
             <select value={selected} onChange={(e) => {
                 setSelected(e.target.value);
                 onUpdateChoice(e.target.value);
                 }}>
-                <option value="merged">Merged</option>
+                    {options.map((option => (
+                        <option key={option.id} value={option.value}>
+                            {option.label}
+                        </option>
+                    )))}
+                {/* <option value="merged">Merged</option>
                 <option value="la">LA</option>
-                <option value="nyc">NYC</option>
+                <option value="nyc">NYC</option> */}
             </select>
         </label>
     );
