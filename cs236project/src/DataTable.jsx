@@ -7,13 +7,21 @@ export default function DataTable({targetTable}) {
     const [columns, setColumns] = useState([]);
     const [rows, setRows] = useState([]);
     
+    const [idStart, setIdStart] = useState(0);
+    const [lastId, setLastId] = useState(null);
+    
     useEffect(() => {
+        const computeLastId = (rows) => {
+            let arr = rows.map((row) => row["id"]);
+            return Math.max(...arr);
+        }
+
         // same function used in ConnectionStatus.jsx they call me the most original of all time
         const fetchData = async () => {
         try {
             console.log(`${targetTable} changed, rerendering datatable`);
-            const param = new URLSearchParams({t: targetTable});
-            const response = await fetch(`/api/table?${param}`);
+            const params = new URLSearchParams({t: targetTable, from: 10});
+            const response = await fetch(`/api/table?${params}`);
             
             if (!response.ok) {
             throw new Error(`HTTP error! Status: ${response.status}`);
@@ -22,6 +30,9 @@ export default function DataTable({targetTable}) {
             const result = await response.json();
             setColumns(result.columns); 
             setRows(result.rows);
+            let maxId = computeLastId(result.rows);
+            console.log(`Max id in current page: ${maxId}`)
+            setLastId(maxId);
         } catch (err) {
             setError(err.message);
         } finally {
