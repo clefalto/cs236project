@@ -38,6 +38,9 @@ def top_merged():
 @app.route("/api/table/")
 def get_table():
     table = request.args.get("t")
+    # warning we're only paginating by KEY (id). 
+    # probably need to do it some other how way that's more
+    # flexible for other sorting/filtering methods.
     startingFrom = int(request.args.get("from")) # record to start from?
     if not startingFrom or startingFrom < 0:
         startingFrom = 0
@@ -49,7 +52,7 @@ def get_table():
             # vulnerable to sql injection but who's counting
             cur.execute(f"""SELECT * 
                             FROM {table} 
-                            WHERE id > {startingFrom} 
+                            WHERE id >= {startingFrom} 
                             ORDER BY id ASC 
                             LIMIT 10;""")
             rows = cur.fetchall()

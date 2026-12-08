@@ -12,9 +12,12 @@ const target_table_values = {
   la: "la",
 };
 
+const PAGE_LENGTH = 10;
+
 function App() {
   const [count, setCount] = useState(0);
   const [targetTable, setTargetTable] = useState('merged');
+  const [currPage, setCurrPage] = useState(0);
 
   const handleTableChoice = (value) => {
     setTargetTable(value);
@@ -57,8 +60,29 @@ function App() {
 
 
       </section>
+
+      <div className="pageChanger">
+        <button
+          type="button"
+          className="pageChanger"
+          onClick={() => {
+            console.log("previous pAGE please");
+            setCurrPage(Math.max(currPage - 1, 0));
+          }}
+          >Prev Page</button>
+        <button
+          type="button"
+          className="pageChanger"
+          onClick={() => {
+            console.log("next PAGE please");
+            setCurrPage(currPage + 1);
+          }}
+        >Next Page</button>
+      </div>
       
-      <DataGrid targetTable={ targetTable }/>
+      <DataGrid targetTable={ targetTable } currentPage={currPage} pageLength = {PAGE_LENGTH}/>
+        
+      
 
     </>
   )

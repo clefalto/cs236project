@@ -17,6 +17,10 @@
   }
 }
 
+.pageChanger {
+  flex-direction: row;
+}
+
 .hero {
   position: relative;
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./DataTable.css"
 
-export default function DataTable({targetTable}) {
+export default function DataTable({targetTable, currentPage, pageLength}) {
     const [loading, setLoading] = useState(true); // START LOADING AS TRUE so we dont EXPLODE
     const [error, setError] = useState(null);
     const [columns, setColumns] = useState([]);
@@ -20,7 +20,7 @@ export default function DataTable({targetTable}) {
         const fetchData = async () => {
         try {
             console.log(`${targetTable} changed, rerendering datatable`);
-            const params = new URLSearchParams({t: targetTable, from: 10});
+            const params = new URLSearchParams({t: targetTable, from: currentPage * pageLength});
             const response = await fetch(`/api/table?${params}`);
             
             if (!response.ok) {
@@ -41,7 +41,7 @@ export default function DataTable({targetTable}) {
         };
 
         fetchData(); 
-    }, [targetTable]); // [] ensures this effect runs exactly once when the component loads
+    }, [targetTable, currentPage]); // [] ensures this effect runs exactly once when the component loads
 
 
     if (loading) return <div>Loading data...</div>;
