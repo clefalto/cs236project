@@ -66,7 +66,6 @@ function App() {
           type="button"
           className="pageChanger"
           onClick={() => {
-            console.log("previous pAGE please");
             setCurrPage(Math.max(currPage - 1, 0));
           }}
           >Prev Page</button>
@@ -74,13 +73,12 @@ function App() {
           type="button"
           className="pageChanger"
           onClick={() => {
-            console.log("next PAGE please");
             setCurrPage(currPage + 1);
           }}
         >Next Page</button>
       </div>
       
-      <DataGrid targetTable={ targetTable } currentPage={currPage} pageLength = {PAGE_LENGTH}/>
+      <DataGrid targetTable={ targetTable } currentPage={ currPage } pageLength = {PAGE_LENGTH}/>
         
       
 

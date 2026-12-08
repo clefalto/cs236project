@@ -35,30 +35,53 @@ def top_merged():
     return jsonify({"columns": columns,
                     "rows": rows});
 
-@app.route("/api/table/")
-def get_table():
-    table = request.args.get("t")
+@app.route("/api/table/city")
+def get_city_table():
+    table = request.args.get("table")
     # warning we're only paginating by KEY (id). 
     # probably need to do it some other how way that's more
     # flexible for other sorting/filtering methods.
-    startingFrom = int(request.args.get("from")) # record to start from?
-    if not startingFrom or startingFrom < 0:
+    startingFrom = str(request.args.get("from")) # record to start from?
+    # ^^ this variable should be a string/text data type, original_key is text in the DB
+    if not startingFrom:
         startingFrom = 0
     if not table in table_names:
         return jsonify("Error connecting to specified table")
+    if table == "la":
+        # account for the LA table having keys that start with "1-"
+        startingFrom = "1-" + str(startingFrom)
     table = table_names[table]
     with psycopg2.connect(db_url) as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             # vulnerable to sql injection but who's counting
-            cur.execute(f"""SELECT * 
-                            FROM {table} 
-                            WHERE id >= {startingFrom} 
-                            ORDER BY id ASC 
-                            LIMIT 10;""")
+            cur.execute(f"""SELECT *
+                            FROM {table}
+                            WHERE original_key >= '{startingFrom}'
+                            ORDER BY original_key ASC
+                            LIMIT 10;
+                            """)
             rows = cur.fetchall()
             columns = [desc[0] for desc in cur.description]
     return jsonify({"columns": columns,
-                    "rows": rows});
+                    "rows": rows})
+
+@app.route("/api/table/merged")
+def get_merged_table():
+    startingFrom = int(request.args.get("from"))
+    if not startingFrom or startingFrom < 0:
+        startingFrom = 0
+    with psycopg2.connect(db_url) as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(f"""SELECT * 
+                            FROM merged
+                            WHERE id >= {startingFrom}
+                            ORDER BY id ASC
+                            LIMIT 10;
+                            """)
+            rows = cur.fetchall()
+            columns = [desc[0] for desc in cur.description]
+    return jsonify({"columns": columns,
+                    "rows": rows})
 
 # @app.route("/api/schema")
 # def get_schema():

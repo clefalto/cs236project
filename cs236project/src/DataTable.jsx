@@ -12,19 +12,36 @@ export default function DataTable({targetTable, currentPage, pageLength}) {
     
     useEffect(() => {
         const computeLastId = (rows) => {
-            let arr = rows.map((row) => row["id"]);
-            return Math.max(...arr);
+            if (targetTable == "merged") {
+                let arr = rows.map((row) => row["id"]);
+                return Math.max(...arr);
+            }
+            else if (targetTable == "nyc") {
+                let arr = rows.map((row) => parseInt(row["original_key"]));
+                return Math.max(...arr);
+            }
+            else { // if targetTable == "la" (has weird original keys)
+                let arr = rows.map((row) => parseInt(row["original_key"].slice(2)));
+                return Math.max(...arr);
+            }
         }
 
-        // same function used in ConnectionStatus.jsx they call me the most original of all time
+        // pretty much the same function used in ConnectionStatus.jsx they call me the most original of all time
         const fetchData = async () => {
         try {
             console.log(`${targetTable} changed, rerendering datatable`);
-            const params = new URLSearchParams({t: targetTable, from: currentPage * pageLength});
-            const response = await fetch(`/api/table?${params}`);
+            let response;
+            if (targetTable == "merged") {
+                const params = new URLSearchParams({from: currentPage * pageLength});
+                response = await fetch(`/api/table/merged?${params}`);
+            }
+            else {
+                const params = new URLSearchParams({table: `${targetTable}`, from: lastId + 1})
+                response = await fetch(`/api/table/city?${params}`)
+            }
             
             if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
+                throw new Error(`HTTP error! Status: ${response.status}`);
             }
             
             const result = await response.json();
