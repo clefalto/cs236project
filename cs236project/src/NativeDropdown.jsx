@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function NativeDropdown({onUpdateChoice, options, label}) {
-    const [selected, setSelected] = useState('merged');
-    onUpdateChoice(selected);
-    return (
+    const [selected, setSelected] = useState(options[0].value);
+    
+    // const updatedChoice = useEffect(() => {
+    //     console.log(selected);
+    // }, [selected]);
 
+    return (
         <label>
             {label}
             <select value={selected} onChange={(e) => {

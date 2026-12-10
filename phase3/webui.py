@@ -82,11 +82,3 @@ def get_merged_table():
             columns = [desc[0] for desc in cur.description]
     return jsonify({"columns": columns,
                     "rows": rows})
-
-# @app.route("/api/schema")
-# def get_schema():
-#     table = request.args.get('t')
-#     # WARNING sql injection vulnerability :3
-#     with psycopg2.connect(db_url) as conn:
-#         with conn.cursor(cursor_factory=RealDictCursor) as cur:
-#             cur.execute("")
