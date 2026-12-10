@@ -19,6 +19,7 @@ function App() {
   const [count, setCount] = useState(0);
   const [targetTable, setTargetTable] = useState('merged');
   const [currPage, setCurrPage] = useState(0);
+  const [filterState, setFilterState] = useState([]);
 
   const handleTableChoice = (value) => {
     setTargetTable(value);
@@ -30,6 +31,10 @@ function App() {
     { id: 3, label: "NYC", value: "nyc" }
   ]
 
+  const appliedFilter = (filterState) => {
+    setFilterState(filterState);
+  }
+
   return (
     <>
       <ConnectionStatus />
@@ -37,7 +42,7 @@ function App() {
                       options={db_selector_options} 
                       label="Selected table: " />
 
-      <FilterPanel onApplyFilter={() => console.log("Applied filter!")}/>
+      <FilterPanel onApplyFilter={appliedFilter}/>
 
       <div className="pageChanger">
         <button
@@ -56,7 +61,7 @@ function App() {
         >Next Page</button>
       </div>
       
-      <DataGrid targetTable={ targetTable } currentPage={ currPage } pageLength = {PAGE_LENGTH}/>
+      <DataGrid targetTable={ targetTable } currentPage={ currPage } pageLength = {PAGE_LENGTH} filterState={filterState}/>
         
       
 

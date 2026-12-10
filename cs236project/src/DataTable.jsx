@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./DataTable.css"
 
-export default function DataTable({targetTable, currentPage, pageLength}) {
+export default function DataTable({targetTable, currentPage, pageLength, filterState}) {
     const [loading, setLoading] = useState(true); // START LOADING AS TRUE so we dont EXPLODE
     const [error, setError] = useState(null);
     const [columns, setColumns] = useState([]);
@@ -42,6 +42,30 @@ export default function DataTable({targetTable, currentPage, pageLength}) {
         }
     }
 
+    const getDateRangeFromFilter = (filterState) => {
+        // return object that has {"begin_date": DATE, "end_date": DATE}
+        for (let i = 0; i < filterState.length; i++) {
+            if (filterState.at(i).col == "opened_date") {
+                return {"begin_date": filterState.at(i).start.toISOString(), 
+                        "end_date": filterState.at(i).end.toISOString()};
+            }
+        }
+        return {};
+    }
+
+    const transformFilterState = (filterState) => {
+        let parsedState = [];
+        for (let i = 0; i < filterState.length; i++) {
+            if (filterState.at(i).enabled && filterState.at(i).value != "") {
+                parsedState.push(filterState.at(i));
+            }
+        }
+        const ret = Object.fromEntries(
+            parsedState.map(elem => elem.col != "opened_date" ? [elem.col, elem.value]: [])
+        );
+        return {...ret, ...getDateRangeFromFilter(parsedState)}
+    }
+    
     // effect called when the targetTable is updated. When this happens we 
     // want to reset the current ID and Page # to be the first ones. 
     // This is so that the lastId field doesn't conflict when switching databases,
@@ -53,9 +77,15 @@ export default function DataTable({targetTable, currentPage, pageLength}) {
         const fetchData = async () => {
         try {
             console.log(`${targetTable} changed, rerendering datatable`);
+
+            // console.log(`filter state. ${JSON.stringify(filterState)}`)
+            console.log(`filter state changed, new value: ${JSON.stringify(transformFilterState(filterState))}`);
+            
+            let filterStateObj = transformFilterState(filterState);
+
             let response;
             if (targetTable == "merged") {
-                const params = new URLSearchParams({from: 0});
+                const params = new URLSearchParams({from: 0, ...filterStateObj});
                 response = await fetch(`/api/table/merged?${params}`);
             }
             else {
@@ -80,8 +110,9 @@ export default function DataTable({targetTable, currentPage, pageLength}) {
             // must remember the currentPage here too, as well as below
             let firstId = computeFirstId(result.rows);
             console.log(firstId);
-            setPageStartsArr(pageStartsArr => [...pageStartsArr, firstId]);
-            console.log(`Page starts array: ${pageStartsArr}`);
+            let newPageStartsArr = [firstId];
+            setPageStartsArr(newPageStartsArr);
+            console.log(`Page starts array: ${newPageStartsArr}`);
         } catch (err) {
             setError(err.message);
         } finally {
@@ -90,12 +121,14 @@ export default function DataTable({targetTable, currentPage, pageLength}) {
         };
 
         fetchData(); 
-    }, [targetTable]);
+    }, [targetTable, filterState]);
     
     useEffect(() => {
         const fetchData = async () => {
         try {
-            console.log(`${targetTable} changed, rerendering datatable`);
+            console.log(`page updated, rerendering datatable`);
+            
+            let filterStateObj = transformFilterState(filterState);
             
             let startId = lastId + 1;
             // check if this is a page we've visited already, meaning we're paging backwards 
@@ -106,7 +139,7 @@ export default function DataTable({targetTable, currentPage, pageLength}) {
             
             let response;
             if (targetTable == "merged") {
-                const params = new URLSearchParams({from: currentPage * pageLength});
+                const params = new URLSearchParams({from: startId, ...filterStateObj});
                 response = await fetch(`/api/table/merged?${params}`);
             }
             else {
@@ -140,6 +173,10 @@ export default function DataTable({targetTable, currentPage, pageLength}) {
 
         fetchData(); 
     }, [currentPage]); 
+
+    useEffect(() => {
+        console.log(`filter state in datagrid updated to ${JSON.stringify(filterState)}`);
+    }, [filterState]);
 
 
     if (loading) return <div>Loading data...</div>;

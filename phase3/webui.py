@@ -105,30 +105,31 @@ def get_city_table():
 def get_merged_table():
     # Filter list
     filterCity = str(request.args.get("source_city"))
-    if not filterCity:
+    if filterCity == 'None':
         filterCity = ""
     filterStatus = str(request.args.get("status"))
-    if not filterStatus:
+    if filterStatus == 'None':
         filterStatus = ""
     filterPrecinct = str(request.args.get("police_precinct"))
-    if not filterPrecinct:
+    if filterPrecinct == 'None':
         filterPrecinct = ""
     filterRequest = str(request.args.get("request_type"))
-    if not filterRequest:
+    if filterRequest == 'None':
         filterRequest = ""
     filterChannel = str(request.args.get("source"))
-    if not filterChannel:
+    if filterChannel == 'None':
         filterChannel = ""
     filterZipcode = str(request.args.get("zip_code"))
-    if not filterZipcode:
+    if filterZipcode == 'None':
         filterZipcode = ""
 
     filterRangeStart = str(request.args.get("begin_date"))
     filterRangeEnd = str(request.args.get("end_date"))
-    if not filterRangeStart:
+    if filterRangeStart == 'None':
         filterRangeStart = "2023-12-31 00:00:00+00"
-    if not filterRangeEnd:
+    if filterRangeEnd == 'None':
         filterRangeEnd = "2026-12-09 00:00:00+00"
+    print(filterRangeStart, flush=True)
     
     startingFrom = int(request.args.get("from"))
     if not startingFrom or startingFrom < 0:
