@@ -85,11 +85,11 @@ def get_city_table():
             cur.execute(f"""SELECT *
                             FROM {table}
                             WHERE original_key >= '{startingFrom}'
-                            AND source_city LIKE '%{filterCity}%'
-                            AND status LIKE '%{filterStatus}%'
-                            AND police_precinct LIKE '%{filterPrecinct}%'
-                            AND request_type LIKE '%{filterRequest}%'
-                            AND source LIKE '%{filterChannel}%'
+                            AND source_city LIKE '%{filterCity.lower()}%'
+                            AND status LIKE '%{filterStatus.title()}%'
+                            AND police_precinct LIKE '%{filterPrecinct.upper()}%'
+                            AND request_type LIKE '%{filterRequest.title()}%'
+                            AND source LIKE '%{filterChannel.title()}%'
                             AND zip_code LIKE '%{filterZipcode}%'
                             AND opened_date >= '{filterRangeStart}'
                             AND opened_date <= '{filterRangeEnd}'
@@ -138,11 +138,11 @@ def get_merged_table():
             cur.execute(f"""SELECT * 
                             FROM merged
                             WHERE id >= {startingFrom}
-                            AND source_city LIKE '%{filterCity}%'
-                            AND status LIKE '%{filterStatus}%'
-                            AND police_precinct LIKE '%{filterPrecinct}%'
-                            AND request_type LIKE '%{filterRequest}%'
-                            AND source LIKE '%{filterChannel}%'
+                            AND source_city LIKE '%{filterCity.lower()}%'
+                            AND status LIKE '%{filterStatus.title()}%'
+                            AND police_precinct LIKE '%{filterPrecinct.upper()}%'
+                            AND request_type LIKE '%{filterRequest.title()}%'
+                            AND source LIKE '%{filterChannel.title()}%'
                             AND zip_code LIKE '%{filterZipcode}%'
                             AND opened_date >= '{filterRangeStart}'
                             AND opened_date <= '{filterRangeEnd}'
