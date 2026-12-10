@@ -46,9 +46,6 @@ def get_city_table():
     # flexible for other sorting/filtering methods.
 
     # Filter list
-    filterCity = str(request.args.get("source_city"))
-    if filterCity == 'None':
-        filterCity = ""
     filterStatus = str(request.args.get("status"))
     if filterStatus == 'None':
         filterStatus = ""
@@ -88,10 +85,9 @@ def get_city_table():
             cur.execute(f"""SELECT *
                             FROM {table}
                             WHERE original_key >= '{startingFrom}'
-                            
                             AND status LIKE '%{filterStatus.title()}%'
                             AND (police_precinct LIKE '%{filterPrecinct.upper()}%' OR police_precinct LIKE '%{filterPrecinct.title()}%')
-                            AND request_type LIKE '%{filterRequest.title()}%'
+                            AND (request_type LIKE '%{filterRequest.title()}%' OR request_type LIKE '%{filterRequest.upper()}%')
                             AND source LIKE '%{filterChannel.title()}%'
                             AND zip_code LIKE '%{filterZipcode}%'
                             AND opened_date >= '{filterRangeStart}'
@@ -161,7 +157,7 @@ def get_merged_table():
                             AND source_city LIKE '%{filterCity.lower()}%'
                             AND status LIKE '%{filterStatus.title()}%'
                             AND (police_precinct LIKE '%{filterPrecinct.upper()}%' OR police_precinct LIKE '%{filterPrecinct.title()}%')
-                            AND request_type LIKE '%{filterRequest.title()}%'
+                            AND (request_type LIKE '%{filterRequest.title()}%' OR request_type LIKE '%{filterRequest.upper()}%')
                             AND source LIKE '%{filterChannel.title()}%'
                             AND zip_code LIKE '%{filterZipcode}%'
                             AND opened_date >= '{filterRangeStart}'
