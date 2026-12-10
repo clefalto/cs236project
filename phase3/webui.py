@@ -41,6 +41,34 @@ def get_city_table():
     # warning we're only paginating by KEY (id). 
     # probably need to do it some other how way that's more
     # flexible for other sorting/filtering methods.
+
+    # Filter list
+    filterCity = str(request.args.get("source_city"))
+    if not filterCity:
+        filterCity = ""
+    filterStatus = str(request.args.get("status"))
+    if not filterStatus:
+        filterStatus = ""
+    filterPrecinct = str(request.args.get("police_precinct"))
+    if not filterPrecinct:
+        filterPrecinct = ""
+    filterRequest = str(request.args.get("request_type"))
+    if not filterRequest:
+        filterRequest = ""
+    filterChannel = str(request.args.get("source"))
+    if not filterChannel:
+        filterChannel = ""
+    filterZipcode = str(request.args.get("zip_code"))
+    if not filterZipcode:
+        filterZipcode = ""
+
+    filterRangeStart = str(request.args.get("begin_date"))
+    filterRangeEnd = str(request.args.get("end_date"))
+    if not filterRangeStart:
+        filterRangeStart = "2023-12-31 00:00:00+00"
+    if not filterRangeEnd:
+        filterRangeEnd = "2026-12-09 00:00:00+00"
+
     startingFrom = str(request.args.get("from")) # record to start from?
     # ^^ this variable should be a string/text data type, original_key is text in the DB
     if not startingFrom:
@@ -57,6 +85,14 @@ def get_city_table():
             cur.execute(f"""SELECT *
                             FROM {table}
                             WHERE original_key >= '{startingFrom}'
+                            AND source_city LIKE '%{filterCity}%'
+                            AND status LIKE '%{filterStatus}%'
+                            AND police_precinct LIKE '%{filterPrecinct}%'
+                            AND request_type LIKE '%{filterRequest}%'
+                            AND source LIKE '%{filterChannel}%'
+                            AND zip_code LIKE '%{filterZipcode}%'
+                            AND opened_date >= '{filterRangeStart}'
+                            AND opened_date <= '{filterRangeEnd}'
                             ORDER BY original_key ASC
                             LIMIT 10;
                             """)
@@ -67,6 +103,33 @@ def get_city_table():
 
 @app.route("/api/table/merged")
 def get_merged_table():
+    # Filter list
+    filterCity = str(request.args.get("source_city"))
+    if not filterCity:
+        filterCity = ""
+    filterStatus = str(request.args.get("status"))
+    if not filterStatus:
+        filterStatus = ""
+    filterPrecinct = str(request.args.get("police_precinct"))
+    if not filterPrecinct:
+        filterPrecinct = ""
+    filterRequest = str(request.args.get("request_type"))
+    if not filterRequest:
+        filterRequest = ""
+    filterChannel = str(request.args.get("source"))
+    if not filterChannel:
+        filterChannel = ""
+    filterZipcode = str(request.args.get("zip_code"))
+    if not filterZipcode:
+        filterZipcode = ""
+
+    filterRangeStart = str(request.args.get("begin_date"))
+    filterRangeEnd = str(request.args.get("end_date"))
+    if not filterRangeStart:
+        filterRangeStart = "2023-12-31 00:00:00+00"
+    if not filterRangeEnd:
+        filterRangeEnd = "2026-12-09 00:00:00+00"
+    
     startingFrom = int(request.args.get("from"))
     if not startingFrom or startingFrom < 0:
         startingFrom = 0
@@ -75,6 +138,14 @@ def get_merged_table():
             cur.execute(f"""SELECT * 
                             FROM merged
                             WHERE id >= {startingFrom}
+                            AND source_city LIKE '%{filterCity}%'
+                            AND status LIKE '%{filterStatus}%'
+                            AND police_precinct LIKE '%{filterPrecinct}%'
+                            AND request_type LIKE '%{filterRequest}%'
+                            AND source LIKE '%{filterChannel}%'
+                            AND zip_code LIKE '%{filterZipcode}%'
+                            AND opened_date >= '{filterRangeStart}'
+                            AND opened_date <= '{filterRangeEnd}'
                             ORDER BY id ASC
                             LIMIT 10;
                             """)
