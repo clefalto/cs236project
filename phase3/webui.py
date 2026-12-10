@@ -87,7 +87,7 @@ def get_city_table():
                             WHERE original_key >= '{startingFrom}'
                             AND source_city LIKE '%{filterCity.lower()}%'
                             AND status LIKE '%{filterStatus.title()}%'
-                            AND police_precinct LIKE '%{filterPrecinct.upper()}%'
+                            AND (police_precinct LIKE '%{filterPrecinct.upper()}%' OR police_precinct LIKE '%{filterPrecinct.title()}%')
                             AND request_type LIKE '%{filterRequest.title()}%'
                             AND source LIKE '%{filterChannel.title()}%'
                             AND zip_code LIKE '%{filterZipcode}%'
@@ -140,7 +140,7 @@ def get_merged_table():
                             WHERE id >= {startingFrom}
                             AND source_city LIKE '%{filterCity.lower()}%'
                             AND status LIKE '%{filterStatus.title()}%'
-                            AND police_precinct LIKE '%{filterPrecinct.upper()}%'
+                            AND (police_precinct LIKE '%{filterPrecinct.upper()}%' OR police_precinct LIKE '%{filterPrecinct.title()}%')
                             AND request_type LIKE '%{filterRequest.title()}%'
                             AND source LIKE '%{filterChannel.title()}%'
                             AND zip_code LIKE '%{filterZipcode}%'
