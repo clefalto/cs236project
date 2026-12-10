@@ -90,7 +90,7 @@ export default function DataTable({targetTable, currentPage, pageLength, filterS
                 response = await fetch(`/api/table/merged?${params}`);
             }
             else {
-                const params = new URLSearchParams({table: `${targetTable}`, from: "0"})
+                const params = new URLSearchParams({table: `${targetTable}`, from: "0", ...filterStateObj})
                 response = await fetch(`/api/table/city?${params}`)
             }
             
@@ -144,7 +144,7 @@ export default function DataTable({targetTable, currentPage, pageLength, filterS
                 response = await fetch(`/api/table/merged?${params}`);
             }
             else {
-                const params = new URLSearchParams({table: `${targetTable}`, from: startId})
+                const params = new URLSearchParams({table: `${targetTable}`, from: startId, ...filterStateObj})
                 response = await fetch(`/api/table/city?${params}`)
             }
             

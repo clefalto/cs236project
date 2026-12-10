@@ -44,29 +44,29 @@ def get_city_table():
 
     # Filter list
     filterCity = str(request.args.get("source_city"))
-    if not filterCity:
+    if filterCity == 'None':
         filterCity = ""
     filterStatus = str(request.args.get("status"))
-    if not filterStatus:
+    if filterStatus == 'None':
         filterStatus = ""
     filterPrecinct = str(request.args.get("police_precinct"))
-    if not filterPrecinct:
+    if filterPrecinct == 'None':
         filterPrecinct = ""
     filterRequest = str(request.args.get("request_type"))
-    if not filterRequest:
+    if filterRequest == 'None':
         filterRequest = ""
     filterChannel = str(request.args.get("source"))
-    if not filterChannel:
+    if filterChannel == 'None':
         filterChannel = ""
     filterZipcode = str(request.args.get("zip_code"))
-    if not filterZipcode:
+    if filterZipcode == 'None':
         filterZipcode = ""
 
     filterRangeStart = str(request.args.get("begin_date"))
     filterRangeEnd = str(request.args.get("end_date"))
-    if not filterRangeStart:
+    if filterRangeStart == 'None':
         filterRangeStart = "2023-12-31 00:00:00+00"
-    if not filterRangeEnd:
+    if filterRangeEnd == 'None':
         filterRangeEnd = "2026-12-09 00:00:00+00"
 
     startingFrom = str(request.args.get("from")) # record to start from?
@@ -85,7 +85,7 @@ def get_city_table():
             cur.execute(f"""SELECT *
                             FROM {table}
                             WHERE original_key >= '{startingFrom}'
-                            AND source_city LIKE '%{filterCity.lower()}%'
+                            
                             AND status LIKE '%{filterStatus.title()}%'
                             AND (police_precinct LIKE '%{filterPrecinct.upper()}%' OR police_precinct LIKE '%{filterPrecinct.title()}%')
                             AND request_type LIKE '%{filterRequest.title()}%'
@@ -98,8 +98,22 @@ def get_city_table():
                             """)
             rows = cur.fetchall()
             columns = [desc[0] for desc in cur.description]
+            cur.execute(f"""SELECT COUNT(*) 
+                            FROM merged
+                            WHERE id >= {startingFrom}
+                            
+                            AND status LIKE '%{filterStatus.title()}%'
+                            AND (police_precinct LIKE '%{filterPrecinct.upper()}%' OR police_precinct LIKE '%{filterPrecinct.title()}%')
+                            AND request_type LIKE '%{filterRequest.title()}%'
+                            AND source LIKE '%{filterChannel.title()}%'
+                            AND zip_code LIKE '%{filterZipcode}%'
+                            AND opened_date >= '{filterRangeStart}'
+                            AND opened_date <= '{filterRangeEnd}'
+                            """)
+            matches = cur.fetchone()
     return jsonify({"columns": columns,
-                    "rows": rows})
+                    "rows": rows,
+                    "matches": matches})
 
 @app.route("/api/table/merged")
 def get_merged_table():
@@ -152,5 +166,19 @@ def get_merged_table():
                             """)
             rows = cur.fetchall()
             columns = [desc[0] for desc in cur.description]
+            cur.execute(f"""SELECT COUNT(*) 
+                            FROM merged
+                            WHERE id >= {startingFrom}
+                            AND source_city LIKE '%{filterCity.lower()}%'
+                            AND status LIKE '%{filterStatus.title()}%'
+                            AND (police_precinct LIKE '%{filterPrecinct.upper()}%' OR police_precinct LIKE '%{filterPrecinct.title()}%')
+                            AND request_type LIKE '%{filterRequest.title()}%'
+                            AND source LIKE '%{filterChannel.title()}%'
+                            AND zip_code LIKE '%{filterZipcode}%'
+                            AND opened_date >= '{filterRangeStart}'
+                            AND opened_date <= '{filterRangeEnd}'
+                            """)
+            matches = cur.fetchone()
     return jsonify({"columns": columns,
-                    "rows": rows})
+                    "rows": rows,
+                    "matches": matches})
