@@ -13,18 +13,19 @@ export default function DataTable({targetTable, currentPage, pageLength, filterS
     const [pageStartsArr, setPageStartsArr] = useState([]);
 
     const computeFirstId = (rows) => {
+        let arr = [];
         if (targetTable == "merged") {
-            let arr = rows.map((row) => row["id"]);
-            return Math.min(...arr);
+            arr = rows.map((row) => row["id"]);
         }
         else if (targetTable == "nyc") {
-            let arr = rows.map((row) => parseInt(row["original_key"]));
-            return Math.min(...arr);
+            arr = rows.map((row) => parseInt(row["original_key"]));
         }
         else { // if targetTable == "la" (LA has weird original keys)
-            let arr = rows.map((row) => parseInt(row["original_key"].slice(2)));
-            return Math.min(...arr);
-        }
+            arr = rows.map((row) => parseInt(row["original_key"].slice(2)));
+        } 
+        let min = Math.min(...arr);
+        if (min < 0) min = 0;
+        return min;
     }
 
     const computeLastId = (rows) => {
@@ -109,7 +110,7 @@ export default function DataTable({targetTable, currentPage, pageLength, filterS
 
             // must remember the currentPage here too, as well as below
             let firstId = computeFirstId(result.rows);
-            console.log(firstId);
+            console.log(`firstID: ${firstId}`);
             let newPageStartsArr = [firstId];
             setPageStartsArr(newPageStartsArr);
             console.log(`Page starts array: ${newPageStartsArr}`);
