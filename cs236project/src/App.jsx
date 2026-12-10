@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import ConnectionStatus from './ConnectionStatus.jsx'
 import NativeDropdown from './NativeDropdown.jsx'
 import DataGrid from './DataTable.jsx'
+import FilterPanel from './FilterPanel.jsx'
 
 import './App.css'
 
@@ -18,21 +19,23 @@ function App() {
   const [count, setCount] = useState(0);
   const [targetTable, setTargetTable] = useState('merged');
   const [currPage, setCurrPage] = useState(0);
+  const [filterState, setFilterState] = useState([]);
 
   const handleTableChoice = (value) => {
     setTargetTable(value);
   };
 
+  // options given to the dataset selector NativeDropdown
   const db_selector_options = [
     { id: 1, label: "Merged", value: "merged" },
     { id: 2, label: "LA", value: "la" },
     { id: 3, label: "NYC", value: "nyc" }
   ]
-  
-  const sortby_selector_options = [
-    { id: 1, label: "ID", value: "id" },
-    { id: 2, label: "Opened Date", value: "opened_date" }
-  ]
+
+  // callback function when apply filter is pressed on the UI
+  const appliedFilter = (filterState) => {
+    setFilterState(filterState);
+  }
 
   return (
     <>
@@ -40,33 +43,19 @@ function App() {
       <NativeDropdown onUpdateChoice={handleTableChoice} 
                       options={db_selector_options} 
                       label="Selected table: " />
-      <section id="center">
-        {/* <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div> */}
-        {/* <div>
-          <h1>Hello World!</h1>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button> */}
 
+      {/* This component contains all the filter logic. Once the user presses the `Apply Filter` button, a callback function is called on this component (appliedFilter()) 
+          which updates the filter state variable. This then re-renders the DataGrid
+      */}
+      <FilterPanel onApplyFilter={appliedFilter}/>
 
-
-      </section>
-
+      {/* Buttons for changing the page. Just incremend/decrement a state variable that's then passed aas a prop to the DataGrid */}
       <div className="pageChanger">
         <button
           type="button"
           className="pageChanger"
           onClick={() => {
-            setCurrPage(Math.max(currPage - 1, 0));
+            setCurrPage(Math.max(currPage - 1, 0)); 
           }}
           >Prev Page</button>
         <button
@@ -78,7 +67,8 @@ function App() {
         >Next Page</button>
       </div>
       
-      <DataGrid targetTable={ targetTable } currentPage={ currPage } pageLength = {PAGE_LENGTH}/>
+      {/* WHERE THE MAGIC HAPPENS (component that displays all the data in a table format, fetches are done automatically whenever any of these props change) */}
+      <DataGrid targetTable={ targetTable } currentPage={ currPage } pageLength = {PAGE_LENGTH} filterState={filterState}/>
         
       
 

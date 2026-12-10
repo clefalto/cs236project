@@ -1,0 +1,12 @@
+.filterBody {
+    display: grid;
+    grid-template-rows: 0fr;
+}
+.filterBody.opened {
+    grid-template-rows: 1fr;
+}
+
+.filterBodyInner {
+    overflow: hidden;
+    padding: 0 16px;
+}
