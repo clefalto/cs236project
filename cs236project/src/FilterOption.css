@@ -1,0 +1,7 @@
+.children {
+    color: gray;
+}
+
+.children.checked {
+    color: white;
+}

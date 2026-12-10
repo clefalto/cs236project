@@ -25,12 +25,14 @@ function App() {
     setTargetTable(value);
   };
 
+  // options given to the dataset selector NativeDropdown
   const db_selector_options = [
     { id: 1, label: "Merged", value: "merged" },
     { id: 2, label: "LA", value: "la" },
     { id: 3, label: "NYC", value: "nyc" }
   ]
 
+  // callback function when apply filter is pressed on the UI
   const appliedFilter = (filterState) => {
     setFilterState(filterState);
   }
@@ -42,14 +44,18 @@ function App() {
                       options={db_selector_options} 
                       label="Selected table: " />
 
+      {/* This component contains all the filter logic. Once the user presses the `Apply Filter` button, a callback function is called on this component (appliedFilter()) 
+          which updates the filter state variable. This then re-renders the DataGrid
+      */}
       <FilterPanel onApplyFilter={appliedFilter}/>
 
+      {/* Buttons for changing the page. Just incremend/decrement a state variable that's then passed aas a prop to the DataGrid */}
       <div className="pageChanger">
         <button
           type="button"
           className="pageChanger"
           onClick={() => {
-            setCurrPage(Math.max(currPage - 1, 0));
+            setCurrPage(Math.max(currPage - 1, 0)); 
           }}
           >Prev Page</button>
         <button
@@ -61,6 +67,7 @@ function App() {
         >Next Page</button>
       </div>
       
+      {/* WHERE THE MAGIC HAPPENS (component that displays all the data in a table format, fetches are done automatically whenever any of these props change) */}
       <DataGrid targetTable={ targetTable } currentPage={ currPage } pageLength = {PAGE_LENGTH} filterState={filterState}/>
         
       

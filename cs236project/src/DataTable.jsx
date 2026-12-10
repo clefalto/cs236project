@@ -6,6 +6,7 @@ export default function DataTable({targetTable, currentPage, pageLength, filterS
     const [error, setError] = useState(null);
     const [columns, setColumns] = useState([]);
     const [rows, setRows] = useState([]);
+    const [matchCount, setMatchCount] = useState(0);
     
     const [idStart, setIdStart] = useState(0);
     const [lastId, setLastId] = useState(null);
@@ -101,6 +102,8 @@ export default function DataTable({targetTable, currentPage, pageLength, filterS
             const result = await response.json();
             setColumns(result.columns); 
             setRows(result.rows);
+            let matches = result.matches["count"];
+            setMatchCount(matches);
             
             // compute the lastID on this current batch of rows, so we know
             // where to continue from when the next page is requested. 
@@ -187,6 +190,7 @@ export default function DataTable({targetTable, currentPage, pageLength, filterS
 
     return (
         <div className="table-wrapper">
+            <div>{matchCount} matches</div>
             <table className="data-table">
                 <thead>
                     <tr>
