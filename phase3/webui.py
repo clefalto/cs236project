@@ -45,24 +45,31 @@ def get_city_table():
     # Filter list
     filterStatus = str(request.args.get("status"))
     if filterStatus == 'None':
+    if filterStatus == 'None':
         filterStatus = ""
     filterPrecinct = str(request.args.get("police_precinct"))
+    if filterPrecinct == 'None':
     if filterPrecinct == 'None':
         filterPrecinct = ""
     filterRequest = str(request.args.get("request_type"))
     if filterRequest == 'None':
+    if filterRequest == 'None':
         filterRequest = ""
     filterChannel = str(request.args.get("source"))
     if filterChannel == 'None':
+    if filterChannel == 'None':
         filterChannel = ""
     filterZipcode = str(request.args.get("zip_code"))
+    if filterZipcode == 'None':
     if filterZipcode == 'None':
         filterZipcode = ""
 
     filterRangeStart = str(request.args.get("begin_date"))
     filterRangeEnd = str(request.args.get("end_date"))
     if filterRangeStart == 'None':
+    if filterRangeStart == 'None':
         filterRangeStart = "2023-12-31 00:00:00+00"
+    if filterRangeEnd == 'None':
     if filterRangeEnd == 'None':
         filterRangeEnd = "2026-12-09 00:00:00+00"
 
@@ -82,7 +89,6 @@ def get_city_table():
             cur.execute(f"""SELECT *
                             FROM {table}
                             WHERE original_key >= '{startingFrom}'
-                            AND source_city LIKE '%{filterCity.lower()}%'
                             AND status LIKE '%{filterStatus.title()}%'
                             AND (police_precinct LIKE '%{filterPrecinct.upper()}%' OR police_precinct LIKE '%{filterPrecinct.title()}%')
                             AND (request_type LIKE '%{filterRequest.title()}%' OR request_type LIKE '%{filterRequest.upper()}%')
